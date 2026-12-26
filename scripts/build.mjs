@@ -72,18 +72,43 @@ const ITEM = [
 ];
 const SHOT = ['wide', 'medium', 'wide', 'close', 'medium'];
 
-let kursor = 0; const adegan = []; let babTerakhir = null;
-semuaParagraf.forEach((p, i) => {
+// Pecah paragraf jadi shot per kalimat, target 3 sampai 7 detik per shot.
+const potongKalimat = (teks) => {
+  const kalimat = teks.match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g)?.map((k) => k.trim()).filter(Boolean) ?? [teks];
+  const hasil = []; let gabung = '';
+  for (const k of kalimat) {
+    if (gabung && (gabung + ' ' + k).split(' ').length > 22) { hasil.push(gabung); gabung = k; }
+    else gabung = gabung ? gabung + ' ' + k : k;
+  }
+  if (gabung) hasil.push(gabung);
+  return hasil;
+};
+const ANGKA = /(\d+[.,]?\d*\s*(persen|%|kilometer|meter|tahun|juta|miliar|ribu))|(dua puluh delapan koma tujuh|tujuh puluh satu|dua puluh tujuh koma tiga)/i;
+const ISTILAH = [
+  ['Seabed 2030', /seabed/i, 'Proyek pemetaan dasar laut global'],
+  ['Palung Mariana', /palung mariana/i, 'Palung terdalam di Bumi'],
+  ['Zona hadal', /hadal/i, 'Zona laut di atas 6.000 meter'],
+  ['Ventilasi hidrotermal', /hidrotermal/i, 'Cerobong panas di dasar laut'],
+];
+let kursor = 0; const adegan = []; let babTerakhir = null; let temaTerakhir = null;
+const semuaShot = semuaParagraf.flatMap((p) => potongKalimat(p.teks).map((t) => ({bab: p.bab, teks: t})));
+semuaShot.forEach((p, i) => {
   const kata = p.teks.split(' ').length;
   const detik = durasiDetik * kata / totalKata;
-  const frames = Math.max(60, Math.round(detik * FPS));
+  const frames = Math.max(75, Math.round(detik * FPS));
   const rendah = p.teks.toLowerCase();
-  const tema = TEMA.find((t) => t.kata.test(rendah)) ?? {latar: 'pantai', karakter: 'nelayan'};
+  const tema = TEMA.find((t) => t.kata.test(rendah)) ?? temaTerakhir ?? {latar: 'pantai', karakter: 'nelayan'};
+  temaTerakhir = tema;
   const item = ITEM.find(([, re]) => re.test(rendah))?.[0] ?? null;
   adegan.push({
     i, mulai: kursor, frames, bab: p.bab, kartuBab: p.bab !== babTerakhir,
     latar: tema.latar, karakter: tema.karakter, item,
     shot: SHOT[i % SHOT.length],
+    angka: ANGKA.test(p.teks) ? p.teks.match(ANGKA)[0]
+      .replace('dua puluh delapan koma tujuh', '28,7%')
+      .replace('dua puluh tujuh koma tiga', '27,3%')
+      .replace('tujuh puluh satu', '71%') : null,
+    label: ISTILAH.find(([, re]) => re.test(p.teks))?.slice(0, 1).concat(ISTILAH.find(([, re]) => re.test(p.teks))?.[2]) ?? null,
     mood: /kaget|luar biasa|mengejutkan|gila|wah/.test(rendah) ? 'kaget'
       : /sedih|sayang|hilang|rusak|sampah/.test(rendah) ? 'sedih' : 'senang',
     teks: p.teks,

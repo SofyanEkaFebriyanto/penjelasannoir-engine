@@ -28,9 +28,9 @@ const KartuBab: React.FC<{judul: string}> = ({judul}) => {
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', opacity: keluar}}>
       <div style={{
         transform: `translateY(${interpolate(masuk, [0, 1], [46, 0])}px) scale(${interpolate(masuk, [0, 1], [0.92, 1])})`,
-        backgroundColor: 'rgba(10,16,28,0.78)', borderRadius: 28, padding: '34px 54px',
-        color: '#FFFFFF', fontFamily: 'Arial, sans-serif', fontSize: 58, fontWeight: 800,
-        maxWidth: 1300, textAlign: 'center', lineHeight: 1.18,
+        color: '#FFFFFF', fontFamily: 'Arial, sans-serif', fontSize: 92, fontWeight: 900,
+        maxWidth: 1400, textAlign: 'center', lineHeight: 1.12, textTransform: 'uppercase',
+        textShadow: '0 6px 34px rgba(0,0,0,0.55)',
       }}>{bersih}</div>
     </AbsoluteFill>
   );
@@ -42,7 +42,7 @@ const AdeganView: React.FC<{a: Adegan}> = ({a}) => {
   const masuk = spring({frame: f, fps, config: {damping: 15}});
   const zoom = interpolate(f, [0, a.frames], [1, 1.045]);
   const ukuran = a.shot === 'close' ? 760 : a.shot === 'medium' ? 560 : 450;
-  const kiri = a.shot === 'close' ? 240 : 520;
+  const kiri = a.shot === 'close' ? 240 : a.i % 4 === 3 ? 980 : 520;
   const itemMasuk = spring({frame: f - 18, fps, config: {damping: 11}});
   const ekspresi = a.mood === 'kaget' ? 'kaget' : a.mood === 'sedih' ? 'sedih' : 'senang';
   return (
@@ -74,6 +74,25 @@ const AdeganView: React.FC<{a: Adegan}> = ({a}) => {
           opacity: itemMasuk,
         }}>
           <ItemEp2 id={a.item as 'ikan'} width={a.shot === 'close' ? 330 : 420} />
+        </div>
+      )}
+      {a.angka && (
+        <div style={{
+          position: 'absolute', top: 110, width: '100%', textAlign: 'center',
+          color: '#FFFFFF', fontFamily: 'Arial, sans-serif', fontSize: 190, fontWeight: 900,
+          textTransform: 'uppercase', textShadow: '0 6px 34px rgba(0,0,0,0.55)',
+          transform: `scale(${spring({frame: f, fps, config: {damping: 12}})})`,
+        }}>{a.angka}</div>
+      )}
+      {a.label && (
+        <div style={{
+          position: 'absolute', left: 90, bottom: 90, backgroundColor: '#E5323E',
+          borderRadius: 14, padding: '18px 26px', color: '#FFFFFF',
+          fontFamily: 'Arial, sans-serif', maxWidth: 560,
+          opacity: interpolate(f, [8, 20], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}),
+        }}>
+          <div style={{fontSize: 40, fontWeight: 900, textTransform: 'uppercase'}}>{a.label[0]}</div>
+          <div style={{fontSize: 27, marginTop: 4}}>{a.label[1]}</div>
         </div>
       )}
       {a.kartuBab && f < 80 && <KartuBab judul={a.bab} />}
