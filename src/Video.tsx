@@ -1,6 +1,6 @@
 // Komposisi episode: adegan dari src/episode.json hasil scripts/build.mjs.
 import React from 'react';
-import {AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import episode from './episode.json';
 import {ItemEp2, KarakterEp2, LatarAngkasa, LatarLaut} from './ep2/aset';
 import {Latar} from './latar';
@@ -9,10 +9,8 @@ type Adegan = (typeof episode.adegan)[number];
 
 const LatarAdegan: React.FC<{a: Adegan; f: number}> = ({a, f}) => {
   switch (a.latar) {
-    case 'laut-terang': return <LatarLaut gelap={0} f={f} />;
-    case 'laut-senja': return <LatarLaut gelap={1} f={f} />;
-    case 'laut-hadal': return <LatarLaut gelap={2} f={f} />;
-    case 'angkasa': return <LatarAngkasa f={f} />;
+    case 'laut-terang': case 'laut-senja': case 'laut-hadal': case 'angkasa':
+      return <Img src={staticFile(`latar-${a.latar}.jpg`)} style={{width: 1920, height: 1080}} />;
     case 'lab': return <Latar id="lab" width={1920} />;
     default: return <Latar id="pantai" width={1920} />;
   }
@@ -30,7 +28,7 @@ const KartuBab: React.FC<{judul: string}> = ({judul}) => {
         transform: `translateY(${interpolate(masuk, [0, 1], [46, 0])}px) scale(${interpolate(masuk, [0, 1], [0.92, 1])})`,
         color: '#FFFFFF', fontFamily: 'Arial, sans-serif', fontSize: 92, fontWeight: 900,
         maxWidth: 1400, textAlign: 'center', lineHeight: 1.12, textTransform: 'uppercase',
-        textShadow: '0 6px 34px rgba(0,0,0,0.55)',
+        WebkitTextStroke: '3px rgba(8,20,32,0.35)',
       }}>{bersih}</div>
     </AbsoluteFill>
   );
@@ -80,8 +78,7 @@ const AdeganView: React.FC<{a: Adegan}> = ({a}) => {
         <div style={{
           position: 'absolute', top: 110, width: '100%', textAlign: 'center',
           color: '#FFFFFF', fontFamily: 'Arial, sans-serif', fontSize: 190, fontWeight: 900,
-          textTransform: 'uppercase', textShadow: '0 6px 34px rgba(0,0,0,0.55)',
-          transform: `scale(${spring({frame: f, fps, config: {damping: 12}})})`,
+          textTransform: 'uppercase', WebkitTextStroke: '3px rgba(8,20,32,0.35)',
         }}>{a.angka}</div>
       )}
       {a.label && (
